@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elo Cidadão - Protótipo</title>
+    
+    <style>
+        :root {
+            --cor-primaria: #2c3e50;
+            --cor-secundaria: #3498db;
+            --cor-sucesso: #2ecc71;
+            --cor-perigo: #e74c3c;
+            --cor-fundo: #ecf0f1;
+            --cor-texto: #333;
+            --sombra-caixa: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+            line-height: 1.6;
+        }
+        header {
+            background-color: var(--cor-primaria);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: var(--sombra-caixa);
+        }
+        nav {
+            display: flex;
+            justify-content: center;
+            background-color: var(--cor-secundaria);
+            padding: 0.5rem;
+        }
+        nav button {
+            background: none;
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+        nav button:hover, nav button.active {
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 5px;
+        }
+        main {
+            padding: 1rem;
+            max-width: 800px;
+            margin: auto;
+        }
+        section {
+            display: none; /* Escondido por padrão */
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            box-shadow: var(--sombra-caixa);
+        }
+        section.active {
+            display: block; /* Mostrado quando ativo */
+        }
+        .login-container {
+            text-align: center;
+        }
+        .login-container input {
+            display: block;
+            width: 80%;
+            max-width: 300px;
+            margin: 0.5rem auto;
+            padding: 0.8rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            padding: 0.8rem 1.2rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: opacity 0.2s;
+        }
+        button:hover {
+            opacity: 0.85;
+        }
+        .btn-primario {
+            background-color: var(--cor-secundaria);
+            color: white;
+        }
+        .btn-sucesso {
+            background-color: var(--cor-sucesso);
+            color: white;
+        }
+        .btn-perigo {
+            background-color: var(--cor-perigo);
+            color: white;
+        }
+        .card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .card p {
+            margin: 0 0 0.5rem 0;
+        }
+        .card .autor {
+            font-size: 0.8rem;
+            color: #777;
+        }
+        textarea, input {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Elo Cidadão</h1>
+        <div id="user-info" style="display: none;">
+            <span id="user-email"></span>
+            <button id="logout-button" class="btn-perigo" style="margin-left: 10px; padding: 5px 10px;">Sair</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="login" class="active">
+            <div class="login-container">
+                <h2>Bem-vindo!</h2>
+                <p>Faça login para participar da sua comunidade.</p>
+                <input type="email" id="email" placeholder="Seu e-mail" required>
+                <input type="password" id="password" placeholder="Sua senha" required>
+                <button id="login-button" class="btn-primario">Entrar</button>
+                <button id="signup-button" class="btn-sucesso" style="margin-left: 10px;">Criar Conta</button>
+            </div>
+        </section>
+
+        <div id="app-content" style="display: none;">
+            <nav>
+                <button onclick="showSection('feed')" class="active">Feed da Comunidade</button>
+                <button onclick="showSection('demandas')">Demandas Locais</button>
+                <button onclick="showSection('perfil')">Meu Perfil</button>
+            </nav>
+
+            <section id="feed" class="active">
+                <h2>Feed da Comunidade</h2>
+                <div id="create-post">
+                    <textarea id="post-content" placeholder="O que está acontecendo no seu bairro?" rows="3"></textarea>
+                    <button id="submit-post" class="btn-primario">Publicar</button>
+                </div>
+                <div id="feed-list" class="loading">Carregando posts...</div>
+            </section>
+
+            <section id="demandas">
+                <h2>Demandas Locais</h2>
+                <div id="create-demanda">
+                    <input type="text" id="demanda-title" placeholder="Título da demanda (ex: 'Melhorar iluminação da Rua X')">
+                    <textarea id="demanda-description" placeholder="Descreva a demanda em detalhes." rows="4"></textarea>
+                    <button id="submit-demanda" class="btn-primario">Criar Demanda</button>
+                </div>
+                <div id="demandas-list" class="loading">Carregando demandas...</div>
+            </section>
+
+            <section id="perfil">
+                <h2>Meu Perfil</h2>
+                <div class="card">
+                    <p><strong>Email:</strong> <span id="perfil-email"></span></p>
+                    <p><strong>ID de Usuário:</strong> <span id="perfil-uid"></span></p>
+                    <p><strong>Moeda Social:</strong> Em breve!</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.7/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.7/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.7/firebase-firestore-compat.js"></script>
+
+    <script>
+        // ***************************************************************
+        // ** 1. COLE A CONFIGURAÇÃO DO SEU FIREBASE AQUI               **
+        // ***************************************************************
+        const firebaseConfig = {
+            apiKey: "SUA_API_KEY",
+            authDomain: "SEU_AUTH_DOMAIN.firebaseapp.com",
+            projectId: "SEU_PROJECT_ID",
+            storageBucket: "SEU_STORAGE_BUCKET.appspot.com",
+            messagingSenderId: "SEU_MESSAGING_SENDER_ID",
+            appId: "SEU_APP_ID"
+        };
+        // ***************************************************************
+
+        // Inicializar o Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // Referências aos elementos do DOM
+        const loginSection = document.getElementById('login');
+        const appContent = document.getElementById('app-content');
+        const userInfo = document.getElementById('user-info');
+        const userEmailSpan = document.getElementById('user-email');
+        const sections = document.querySelectorAll('main > div#app-content > section');
+        const navButtons = document.querySelectorAll('nav button');
+
+        // Função para mostrar a seção correta e atualizar o menu
+        function showSection(sectionId) {
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            navButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+
+            document.getElementById(sectionId).classList.add('active');
+            document.querySelector(`nav button[onclick="showSection('${sectionId}')"]`).classList.add('active');
+        }
+
+        // Monitorar o estado da autenticação
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                // Usuário está logado
+                loginSection.classList.remove('active');
+                loginSection.style.display = 'none';
+                appContent.style.display = 'block';
+                userInfo.style.display = 'block';
+                userEmailSpan.textContent = user.email;
+
+                // Preencher informações do perfil
+                document.getElementById('perfil-email').textContent = user.email;
+                document.getElementById('perfil-uid').textContent = user.uid;
+
+                // Carregar dados do Firestore
+                loadPosts();
+                loadDemandas();
+                showSection('feed');
+
+            } else {
+                // Usuário está deslogado
+                loginSection.style.display = 'block';
+                loginSection.classList.add('active');
+                appContent.style.display = 'none';
+                userInfo.style.display = 'none';
+            }
+        });
+
+        // Event Listeners para Login e Cadastro
+        document.getElementById('login-button').addEventListener('click', () => {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            auth.signInWithEmailAndPassword(email, password)
+                .catch(error => alert(`Erro no login: ${error.message}`));
+        });
+
+        document.getElementById('signup-button').addEventListener('click', () => {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            auth.createUserWithEmailAndPassword(email, password)
+                .then(() => alert('Conta criada com sucesso! Faça o login.'))
+                .catch(error => alert(`Erro no cadastro: ${error.message}`));
+        });
+
+        document.getElementById('logout-button').addEventListener('click', () => {
+            auth.signOut();
+        });
+
+        // Lógica do Feed
+        const postContentInput = document.getElementById('post-content');
+        const submitPostButton = document.getElementById('submit-post');
+        const feedList = document.getElementById('feed-list');
+
+        submitPostButton.addEventListener('click', () => {
+            const content = postContentInput.value.trim();
+            if (content && auth.currentUser) {
+                db.collection('posts').add({
+                    content: content,
+                    authorEmail: auth.currentUser.email,
+                    authorId: auth.currentUser.uid,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                }).then(() => {
+                    postContentInput.value = '';
+                }).catch(err => console.error("Erro ao adicionar post: ", err));
+            }
+        });
+
+        function loadPosts() {
+            db.collection('posts').orderBy('createdAt', 'desc').limit(20)
+              .onSnapshot(snapshot => {
+                  if (snapshot.empty) {
+                      feedList.innerHTML = '<p>Nenhuma publicação ainda. Seja o primeiro!</p>';
+                      return;
+                  }
+                  feedList.innerHTML = '';
+                  snapshot.forEach(doc => {
+                      const post = doc.data();
+                      const postElement = document.createElement('div');
+                      postElement.className = 'card';
+                      postElement.innerHTML = `
+                          <p>${post.content}</p>
+                          <span class="autor">Publicado por: ${post.authorEmail}</span>
+                      `;
+                      feedList.appendChild(postElement);
+                  });
+              });
+        }
+        
+        // Lógica das Demandas
+        const demandaTitleInput = document.getElementById('demanda-title');
+        const demandaDescInput = document.getElementById('demanda-description');
+        const submitDemandaButton = document.getElementById('submit-demanda');
+        const demandasList = document.getElementById('demandas-list');
+
+        submitDemandaButton.addEventListener('click', () => {
+            const title = demandaTitleInput.value.trim();
+            const description = demandaDescInput.value.trim();
+            if (title && description && auth.currentUser) {
+                db.collection('demandas').add({
+                    title: title,
+                    description: description,
+                    authorEmail: auth.currentUser.email,
+                    authorId: auth.currentUser.uid,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    status: 'aberta'
+                }).then(() => {
+                    demandaTitleInput.value = '';
+                    demandaDescInput.value = '';
+                }).catch(err => console.error("Erro ao criar demanda: ", err));
+            }
+        });
+
+        function loadDemandas() {
+            db.collection('demandas').orderBy('createdAt', 'desc').limit(20)
+              .onSnapshot(snapshot => {
+                  if (snapshot.empty) {
+                      demandasList.innerHTML = '<p>Nenhuma demanda cadastrada. Crie a primeira!</p>';
+                      return;
+                  }
+                  demandasList.innerHTML = '';
+                  snapshot.forEach(doc => {
+                      const demanda = doc.data();
+                      const demandaElement = document.createElement('div');
+                      demandaElement.className = 'card';
+                      demandaElement.innerHTML = `
+                          <h3>${demanda.title}</h3>
+                          <p>${demanda.description}</p>
+                          <span class="autor">Criada por: ${demanda.authorEmail}</span>
+                      `;
+                      demandasList.appendChild(demandaElement);
+                  });
+              });
+        }
+
+    </script>
+</body>
+</html>
